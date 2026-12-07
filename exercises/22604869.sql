@@ -1,16 +1,24 @@
 CREATE SCHEMA Discog;
 GO
 
+/* 1. ALUNO - Guarda os dados dos alunos */
+
+
 CREATE TABLE Discog.Aluno (
     NumeroAluno INT PRIMARY KEY,
     Nome VARCHAR(100),
     Email VARCHAR(100) UNIQUE
 );
 
+/* 2. CURSO - Guarda os cursos existentes */
+
 CREATE TABLE Discog.Curso (
     CodigoCurso INT PRIMARY KEY,
     Nome VARCHAR(100) NOT NULL
 );
+
+/* 3. INSCRICAO - Regista os alunos inscritos nos cursos */
+
 
 CREATE TABLE Discog.Inscricao (
     NumeroAluno INT,
@@ -23,11 +31,17 @@ CREATE TABLE Discog.Inscricao (
         REFERENCES Discog.Aluno(NumeroAluno)
 );
 
+/*4. DISCIPLINA -  Guarda as disciplinas e as suas areas cientificas */
+
 CREATE TABLE Discog.Disciplina (
     CodigoDisciplina VARCHAR(10) PRIMARY KEY,
     Nome VARCHAR(100) NOT NULL,
     AreaCientifica VARCHAR(100) NOT NULL
 );
+
+/* 5. CURRICULUM_DISCIPLINA - Relaciona os cursos com as disciplinas,
+   indicando o ano e o semestre de cada uma */
+
 
 CREATE TABLE Discog.Curriculum_Disciplina (
     CodigoCurso INT,
@@ -46,6 +60,8 @@ CREATE TABLE Discog.Curriculum_Disciplina (
     CHECK (AnoCurricular > 0)
 );
 
+/* 6. PRECEDENCIA - Regista as precedencias entre disciplinas */
+
 CREATE TABLE Discog.Precedencia (
     CodigoDisciplina VARCHAR(10),
     CodigoDisciplinaPrecedente VARCHAR(10),
@@ -59,12 +75,17 @@ CREATE TABLE Discog.Precedencia (
         REFERENCES Discog.Disciplina(CodigoDisciplina)
 );
 
+/* 7. MOMENTO - Guarda os momentos de avaliacao */
+
 CREATE TABLE Discog.Momento (
     DataMomento DATE,
     Designacao VARCHAR(100),
 
     PRIMARY KEY (DataMomento, Designacao)
 );
+
+/* 8. DISCIPLINA_MOMENTO - Relaciona as disciplinas com os momentos
+   em que sao realizadas as avaliacoes */
 
 CREATE TABLE Discog.Disciplina_Momento (
     CodigoDisciplina VARCHAR(10),
@@ -79,6 +100,8 @@ CREATE TABLE Discog.Disciplina_Momento (
     FOREIGN KEY (DataMomento, Designacao)
         REFERENCES Discog.Momento(DataMomento, Designacao)
 );
+
+/* 9. AVALIACAO - Regista as avaliacoes dos alunos e os resultados obtidos */
 
 CREATE TABLE Discog.Avaliacao (
     CodigoAvaliacao INT IDENTITY(1,1) PRIMARY KEY,
@@ -105,6 +128,8 @@ CREATE TABLE Discog.Avaliacao (
     CHECK (Peso > 0 AND Peso <= 100)
 );
 
+/* 10. REGRA_CALCULO - Guarda as regras de calculo das notas finais */
+
 CREATE TABLE Discog.Regra_Calculo (
     CodigoCurso INT,
     CodigoDisciplina VARCHAR(10),
@@ -116,6 +141,9 @@ CREATE TABLE Discog.Regra_Calculo (
         REFERENCES Discog.Curriculum_Disciplina
         (CodigoCurso, CodigoDisciplina)
 );
+
+/* 11. RESULTADO_FINAL - Guarda as notas finais dos alunos
+   em cada disciplina */
 
 CREATE TABLE Discog.Resultado_Final (
     NumeroAluno INT,
